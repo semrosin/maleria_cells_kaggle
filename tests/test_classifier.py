@@ -13,13 +13,14 @@ from malaria_cells.images import load_cell
 
 @pytest.fixture
 def data(tmp_path):
-    colors = [(160, 40, 90), (40, 160, 100)]
+    images = [Image.new("RGB", (32, 32), "white") for _ in LABELS]
+    images[1].paste((60, 20, 60), (3, 5, 12, 14))
     for label, target in LABELS.items():
         folder = tmp_path / label
         folder.mkdir()
-        # На val цвета классов поменяны местами. Чтение test вызовет ошибку.
-        Image.new("RGB", (32, 32), colors[target]).save(folder / "C101_train.png")
-        Image.new("RGB", (32, 32), colors[1 - target]).save(folder / "C100_val.png")
+        # На val изображения классов поменяны местами. Чтение test вызовет ошибку.
+        images[target].save(folder / "C101_train.png")
+        images[1 - target].save(folder / "C100_val.png")
         (folder / "C109_test.png").touch()
     return tmp_path
 

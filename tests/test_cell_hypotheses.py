@@ -9,6 +9,14 @@ from malaria_cells.features import extract_table
 def test_single_purple_pixel_in_feature_table(tmp_path):
     Image.new("RGB", (1, 1), (160, 30, 90)).save(tmp_path / "cell.png")
     table = extract_table(tmp_path, pd.DataFrame({"path": ["cell.png"]}))
+    assert set(table.columns) == {
+        "brightness_asymmetry",
+        "solidity",
+        "circularity",
+        "dark_purple_fraction",
+        "local_density",
+        "dark_purple_in_range",
+    }
     row = table.iloc[0]
     assert row["brightness_asymmetry"] == 0
     assert row["solidity"] == row["circularity"] == 1

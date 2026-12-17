@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from malaria_cells import features, hypotheses
-from malaria_cells.hypotheses import rgb
+from malaria_cells.hypotheses import brightness
 from malaria_cells.images import Cell
 
 
@@ -12,10 +12,6 @@ from malaria_cells.images import Cell
 def cell():
     pixels = np.array([[(150, 90, 180), (0, 0, 0)]], dtype=np.uint8)
     return Cell(pixels, pixels.any(axis=2))
-
-
-def test_rgb_can_run_independently(cell):
-    assert rgb.extract(cell) == {"mean_red": 150, "mean_green": 90, "mean_blue": 180}
 
 
 @pytest.fixture
@@ -32,9 +28,9 @@ def test_new_module_joins_pipeline_without_registration(modules, cell):
     (modules / "helpers").mkdir()
     (modules / "helpers" / "__init__.py").write_text("raise AssertionError")
     values = features.extract_features(cell)
-    assert values["mean_red"] == 150
+    assert values["brightness_asymmetry"] == 0
     assert values["area"] == 1
-    assert list(values).index("mean_red") < list(values).index("area")
+    assert list(values).index("brightness_asymmetry") < list(values).index("area")
 
 
 def test_missing_extractor_names_module(modules, cell):
@@ -49,11 +45,11 @@ def test_empty_hypothesis_cannot_disappear_from_table(modules, cell):
         features.extract_features(cell)
 
 
-@pytest.mark.parametrize("name", ["mean_red", "target", "path", "group", "split"])
+@pytest.mark.parametrize("name", ["brightness_asymmetry", "target", "path", "group", "split"])
 def test_hypothesis_cannot_overwrite_columns(monkeypatch, cell, name):
     def other(cell):
         return {name: 0}
 
-    monkeypatch.setattr(features, "_extractors", lambda: (rgb.extract, other))
+    monkeypatch.setattr(features, "_extractors", lambda: (brightness.extract, other))
     with pytest.raises(ValueError, match=name):
         features.extract_features(cell)

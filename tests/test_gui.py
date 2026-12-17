@@ -46,7 +46,10 @@ def test_predict_and_navigate(app, tmp_path, window):
         folder = tmp_path / name
         folder.mkdir()
         for group in ("C101", "C100"):
-            Image.new("RGB", (4, 6), (30, 60, 100 + target * 90)).save(folder / f"{group}.png")
+            cell = Image.new("RGB", (4, 6), "white")
+            if target:
+                cell.putpixel((1, 1), (60, 20, 60))
+            cell.save(folder / f"{group}.png")
     image = tmp_path / "Parasitized/C100.png"
     invalid = tmp_path / "broken.png"
     invalid.touch()
